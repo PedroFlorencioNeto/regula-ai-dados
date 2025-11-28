@@ -1,1 +1,24 @@
-python-dotenv==1.2.1
+# ======= LangChain Estável =======
+langchain==0.1.17
+langchain-core==0.1.52
+langchain-community==0.0.36
+langchain-openai==0.1.7
+
+# ======= Supabase SDK =======
+supabase==2.3.4
+postgrest==0.15.1
+httpx==0.25.2
+
+# ======= Embeddings =======
+openai==1.43.0
+
+# ======= RAG =======
+tiktoken==0.7.0
+pypdf==4.2.0
+
+# ======= Variáveis ambiente =======
+python-dotenv==1.0.1
+
+# ======= API opcional =======
+fastapi==0.111.0
+uvicorn==0.30.5
