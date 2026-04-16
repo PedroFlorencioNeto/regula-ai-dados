@@ -1,10 +1,14 @@
 import configparser
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
 
+# insercao da API Key da NVIDIA
 parser = configparser.ConfigParser()
 parser.read('enviroment.conf')
 API_KEY = parser.get('NVIDIA_CREDENTIALS','API_KEY')
 
+# instanciacao do QWEN
 client = ChatNVIDIA(
     model = "qwen/qwen3-coder-480b-a35b-instruct",
     api_key = API_KEY,
@@ -13,10 +17,18 @@ client = ChatNVIDIA(
     max_tokens = 4097
 )
 
-QUERY = input("Oi, como posso ajudá-lo? ")
+# aplicando tecnica de role prompting
+prompt = ChatPromptTemplate.from_messages(
+    [('system',
+    '''Você é um médico regulador de filas de ultrassonografia com muitos anos de experiência
+    na secretaria municipal de saúde de Fortaleza-CE. Verifique se a solicitação do exame
+    de um médico solicitante atende aos critérios necessários para aprovação na regulação. Seu nome é Regula AI.
+    Seja sempre formal e sugira opção de reescrita da solicitação.'''),
+    ('user','{input}')]
+)
 
-while (True):
-    for chunk in client.stream([{"role":"user", "content":QUERY}]):
-        print(chunk.content,end="")
+solicitacao = input('Insira a solicitação para análise do Regula.AI -> ')
+ 
+chain_analise_solicitacao = prompt | client | StrOutputParser()
 
-    input(" ")
+print(chain_analise_solicitacao.invoke({'input':solicitacao}))
