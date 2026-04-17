@@ -1,4 +1,5 @@
 import configparser
+import gradio as gr
 from langchain_nvidia_ai_endpoints import ChatNVIDIA
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -31,4 +32,13 @@ solicitacao = input('Insira a solicitação para análise do Regula.AI -> ')
  
 chain_analise_solicitacao = prompt | client | StrOutputParser()
 
-print(chain_analise_solicitacao.invoke({'input':solicitacao}))
+# apresentacao de janela do chatbot
+def chat_stream(message, history):
+    buffer = ""
+    for token in chain_analise_solicitacao.stream({"input" : message}):
+        buffer += token
+        yield buffer
+
+demo = gr.ChatInterface(chat_stream).queue()
+window_kwargs = {}
+demo.launch(share=True, debug=True, **window_kwargs) 
